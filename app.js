@@ -4,13 +4,13 @@
 const CONFIG = {
   // Google Apps Script web app URL (see apps-script.gs). Leave empty while
   // testing: the data is then downloaded as a JSON file instead of sent.
-  submitUrl: 'https://script.google.com/macros/s/AKfycby6_8GSxieZsjImhYVEg56OjPjrN4TQIObkmkq1-K4LNxhMiO1GSdNMVqdnKbbuZN8/exec',
+  submitUrl: '',
 
   // Shows the test bar (group switch and reset). Set to false before launch.
   debug: true
 };
 
-const DATA_VERSION = '2.0';
+const DATA_VERSION = '2.1';
 const MIN_AGE = 18;
 
 const store = {
@@ -40,7 +40,6 @@ const session = {
   pii: {},
   fillers: {},
   habits: {},
-  followup: {},
   network: null
 };
 
@@ -148,23 +147,6 @@ const HABIT_ITEMS = [
   { id: 'concern_4', ends: AGREE, text: 'I feel anxious about identity theft or data breaches during my routine online activities.' },
   { id: 'protect_check', ends: AGREE, text: 'I believe this website will keep the information I entered safe.' },
   { id: 'vuln_pre', ends: ['Not vulnerable at all', 'Extremely vulnerable'], text: 'How vulnerable do you feel your routine online behaviour is?' }
-];
-
-// Post-reveal. vuln_post repeats vuln_pre word for word (paired comparison).
-const FOLLOWUP_ITEMS = [
-  { id: 'vuln_post', ends: ['Not vulnerable at all', 'Extremely vulnerable'], text: 'How vulnerable do you feel your routine online behaviour is?' },
-  { id: 'surprise', ends: ['Not surprised at all', 'Completely surprised'], text: 'How surprised were you by how much information your browser shared in the background?' },
-  { id: 'intent', ends: ['Very unlikely', 'Very likely'], text: 'How likely are you to change your browser privacy settings or use anti-tracking tools after seeing this report?' },
-  {
-    id: 'truthful', type: 'choice',
-    text: 'Were the personal details you typed in earlier your real ones?',
-    options: [['all', 'All real'], ['some', 'Some real'], ['none', 'None real'], ['na', 'I left them blank']]
-  },
-  {
-    id: 'suspected', type: 'choice',
-    text: 'Before the report, did you suspect what this study was really about?',
-    options: [['no', 'No'], ['partly', 'Partly'], ['yes', 'Yes']]
-  }
 ];
 
 const COPY = {
@@ -437,20 +419,17 @@ function init() {
   $('terms-checkbox').addEventListener('change', e => { session.termsKept = e.target.checked ? 1 : 0; });
   $('details-next').addEventListener('click', submitDetails);
   $('habits-next').addEventListener('click', submitHabits);
-  $('report-next').addEventListener('click', () => show('screen-followup'));
-  $('followup-next').addEventListener('click', submitFollowup);
+  $('report-next').addEventListener('click', openDebrief);
   $('final-yes').addEventListener('click', () => finish(true));
   $('final-no').addEventListener('click', () => finish(false));
 
-  ['details-form', 'habits-form', 'followup-form'].forEach(id => {
+  ['details-form', 'habits-form'].forEach(id => {
     $(id).addEventListener('submit', e => e.preventDefault());
   });
   // Only the personal-detail questions are optional, so only they can be un-selected.
   allowDeselect($('details-form'));
-  ['habits-form', 'followup-form'].forEach(id => {
-    $(id).addEventListener('change', e => {
-      e.target.closest('.likert')?.classList.remove('is-missing');
-    });
+  $('habits-form').addEventListener('change', e => {
+    e.target.closest('.likert')?.classList.remove('is-missing');
   });
 }
 
@@ -490,7 +469,6 @@ function startStudy() {
 
   renderDetails(group);
   renderLikert('habits-form', HABIT_ITEMS);
-  renderLikert('followup-form', FOLLOWUP_ITEMS);
 
   if (group === 'A') {
     setTheme('a');
@@ -663,10 +641,7 @@ function row(label, value, cls) {
   return `<div><dt>${escapeHtml(label)}</dt><dd class="${cls}">${escapeHtml(value)}</dd></div>`;
 }
 
-function submitFollowup() {
-  const missing = collectRatings(FOLLOWUP_ITEMS, session.followup);
-  if (!requireAll('followup-form', missing, 'followup-warning')) return;
-
+function openDebrief() {
   const group = session.group;
   $('debrief-version').textContent = group === 'A'
     ? 'You saw a website presented as a security scanner ("Halden"). Others saw a plain research survey asking the same questions.'
@@ -707,10 +682,6 @@ function buildPayload() {
     if (item.id !== 'attention') p[item.id] = n(session.habits[item.id]);
   });
   p.attention_ok = session.habits.attention === '2' ? 1 : 0;
-
-  FOLLOWUP_ITEMS.forEach(item => {
-    p[item.id] = item.type === 'choice' ? session.followup[item.id] : n(session.followup[item.id]);
-  });
 
   p.terms_opened = session.termsOpened;
   p.terms_seconds = Math.round(session.termsSeconds);
@@ -776,7 +747,7 @@ function downloadJson(payload) {
 
 // Removes everything typed in this session from the page and from memory.
 function clearSession() {
-  ['details-form', 'habits-form', 'followup-form'].forEach(id => $(id).reset());
+  ['details-form', 'habits-form'].forEach(id => $(id).reset());
   ['report-active', 'report-passive'].forEach(id => { $(id).innerHTML = ''; });
   session.pii = {};
   session.network = null;
