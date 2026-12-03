@@ -4,7 +4,7 @@
 const CONFIG = {
   // Google Apps Script web app URL (see apps-script.gs). Leave empty while
   // testing: the data is then downloaded as a JSON file instead of sent.
-  submitUrl: '',
+  submitUrl: 'https://script.google.com/macros/s/AKfycbzHqSrR3rlopXadDk9j_jMy0JtWhwAlQdPYKj8hf27ioGb2HOSMNbb9Xe8ATNlqe5C2kg/exec',
 
   // Shows the test bar (group switch and reset). Set to false before launch.
   debug: true
