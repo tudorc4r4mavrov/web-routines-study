@@ -10,8 +10,8 @@ const COLUMNS = [
   'pii_pet', 'pii_school', 'pii_email', 'pii_street', 'pii_birthyear',
   'disclosure_score', 'invalid_count',
   'pwm', 'os', 'tfa', 'wifi', 'vpn', 'phishing', 'notified',
-  'concern_1', 'concern_2', 'concern_3', 'concern_4',
-  'trust', 'efficacy', 'behaviour', 'protect_check', 'attention_ok', 'vuln_pre',
+  'ctrl1', 'ctrl2', 'awa1', 'awa2', 'coll1', 'coll2', 'coll3', 'coll4',
+  'protect_check', 'attention_ok',
   'terms_opened', 'terms_seconds', 'terms_kept',
   'details_seconds', 'total_seconds'
 ];

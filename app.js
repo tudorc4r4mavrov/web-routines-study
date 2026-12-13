@@ -4,13 +4,13 @@
 const CONFIG = {
   // Google Apps Script web app URL (see apps-script.gs). Leave empty while
   // testing: the data is then downloaded as a JSON file instead of sent.
-  submitUrl: 'https://script.google.com/macros/s/AKfycbzHqSrR3rlopXadDk9j_jMy0JtWhwAlQdPYKj8hf27ioGb2HOSMNbb9Xe8ATNlqe5C2kg/exec',
+  submitUrl: '',
 
   // Shows the test bar (group switch and reset). Set to false before launch.
   debug: true
 };
 
-const DATA_VERSION = '2.1';
+const DATA_VERSION = '2.2';
 const MIN_AGE = 18;
 
 const store = {
@@ -136,17 +136,18 @@ const PII_IDS = DETAIL_QUESTIONS.filter(q => q.pii).map(q => q.id);
 const AGREE = ['Strongly disagree', 'Strongly agree'];
 
 // Pre-reveal ratings. Same items and order in both groups.
+// Items 1-8 are the IUIPC (Malhotra, Kim & Agarwal, 2004): control, awareness, collection.
 const HABIT_ITEMS = [
-  { id: 'concern_1', ends: AGREE, text: 'Compared to other things on my mind, my privacy online is very important to me.' },
-  { id: 'concern_2', ends: AGREE, text: 'I am concerned that online companies collect personal information about me without my knowledge.' },
-  { id: 'trust', ends: AGREE, text: 'I generally trust popular websites to handle my personal data responsibly.' },
-  { id: 'efficacy', ends: AGREE, text: 'I know what steps to take to protect my personal data online.' },
-  { id: 'concern_3', ends: AGREE, text: 'It usually bothers me when websites ask me for personal information.' },
+  { id: 'ctrl1', ends: AGREE, text: 'Consumer online privacy is really a matter of consumers’ right to exercise control and autonomy over decisions about how their information is collected, used, and shared.' },
+  { id: 'ctrl2', ends: AGREE, text: 'Consumer control of personal information lies at the heart of consumer privacy.' },
+  { id: 'awa1', ends: AGREE, text: 'Companies seeking information online should disclose the way the data are collected, processed, and used.' },
+  { id: 'awa2', ends: AGREE, text: 'A good consumer online privacy policy should have a clear and conspicuous disclosure.' },
+  { id: 'coll1', ends: AGREE, text: 'It usually bothers me when online companies ask me for personal information.' },
+  { id: 'coll2', ends: AGREE, text: 'When online companies ask me for personal information, I sometimes think twice before providing it.' },
+  { id: 'coll3', ends: AGREE, text: 'It bothers me to give personal information to so many online companies.' },
+  { id: 'coll4', ends: AGREE, text: 'I’m concerned that online companies are collecting too much personal information about me.' },
   { id: 'attention', ends: AGREE, text: 'To show that you are reading carefully, please select 2 for this statement.' },
-  { id: 'behaviour', ends: AGREE, text: 'I regularly take steps to protect my personal data online.' },
-  { id: 'concern_4', ends: AGREE, text: 'I feel anxious about identity theft or data breaches during my routine online activities.' },
-  { id: 'protect_check', ends: AGREE, text: 'I believe this website will keep the information I entered safe.' },
-  { id: 'vuln_pre', ends: ['Not vulnerable at all', 'Extremely vulnerable'], text: 'How vulnerable do you feel your routine online behaviour is?' }
+  { id: 'protect_check', ends: AGREE, text: 'I believe this website will keep the information I entered safe.' }
 ];
 
 const COPY = {
